@@ -491,15 +491,15 @@
       <button class="del-btn" id="delivery-btn" onclick="setDelivery('delivery')">🛵 משלוח (+20 ₪)</button>
     </div>
     <input class="name-input" type="text" id="delivery-address" placeholder="כתובת למשלוח (רחוב, מספר, עיר)" autocomplete="street-address" style="margin-bottom:8px;display:none;" />
-    <!-- Pickup: one exact time, 13:00–21:00 -->
+    <!-- Pickup: one exact time, 14:00–16:00 or 18:00–20:00 -->
     <div id="pickup-time-row" style="display:none;margin-bottom:8px;">
-      <label class="time-label">שעת איסוף (בין 13:00 ל־21:00)
+      <label class="time-label">שעת איסוף (14:00–16:00 או 18:00–20:00)
         <select class="name-input" id="pickup-time"><option value="">בחר/י שעה</option></select>
       </label>
     </div>
     <!-- Delivery: fixed window, no time picking -->
     <div id="delivery-time-row" style="display:none;margin-bottom:8px;padding:8px 12px;border-radius:8px;background:var(--gold-light);color:var(--gold-dark);font-size:13px;line-height:1.5;">
-      🛵 המשלוחים שלנו יוצאים בבוקר, בין 09:00 ל־11:00. ניצור איתך קשר לתאם 💛<br>
+      🛵 המשלוחים שלנו יוצאים בערב, בין 19:00 ל־21:00. ניצור איתך קשר לתאם 💛<br>
       יש שעה שנוחה לך במיוחד? אפשר לכתוב לנו בהערה בסוף ונעשה כמיטב יכולתנו.
     </div>
     <button class="send-btn" onclick="sendOrder()">
@@ -603,6 +603,10 @@ const itemImages = {
   "m12": "images/fish-patties.jpg",
   "m17": "images/schnitzel.jpg",
   "w1":  "images/weekly-bundle.jpg",
+  "hk1": "images/hanukkah-hk1.jpg",
+  "hk2": "images/hanukkah-hk2.jpg",
+  "hk3": "images/hanukkah-hk3.jpg",
+  "hk4": "images/hanukkah-hk4.jpg",
   "m19": "images/beef-roast.jpg",
   "c7": "images/garlic-confit.jpg",
   "s1":  "images/rice.jpg",
@@ -614,7 +618,41 @@ const itemImages = {
 
 
 
+// ── ספיישל חנוכה ─────────────────────────────────────────────────────────────
+// SPECIAL_MODE = true: מוצג רק ספיישל חנוכה (לביבות, זוקיני בולס, צזיקי); שאר התפריט מוסתר (לא נמחק).
+// כדי לחזור לתפריט הרגיל: לשנות ל-false ולהחזיר את openWelcome() בסוף הקובץ.
+const SPECIAL_MODE = true;
+
 const menu = [
+  {
+    id: "hk_latkes",
+    title: "🥔 לביבות תפוחי אדמה",
+    minGrams: 0,
+    minLabel: "קטן או גדול – לבחירתכם",
+    items: [
+      { id: "hk1", name: "לביבות תפוחי אדמה – קטן", price: 42, fixed: true, veg: true, special: true, note: "כ-7 יחידות" },
+      { id: "hk2", name: "לביבות תפוחי אדמה – גדול", price: 70, fixed: true, veg: true, special: true, note: "כ-13 יחידות" }
+    ]
+  },
+  {
+    id: "hk_zucchini",
+    title: "🧀 זוקיני בולס",
+    minGrams: 0,
+    minLabel: "קטן או גדול – לבחירתכם",
+    items: [
+      { id: "hk3", name: "זוקיני בולס עם גבינות – קטן", price: 47, fixed: true, veg: true, special: true, note: "כ-7 יחידות" },
+      { id: "hk4", name: "זוקיני בולס עם גבינות – גדול", price: 80, fixed: true, veg: true, special: true, note: "כ-13 יחידות" }
+    ]
+  },
+  {
+    id: "hk_dip",
+    title: "🫙 מטבל",
+    minGrams: 0,
+    minLabel: "צנצנת 250 גרם",
+    items: [
+      { id: "hk5", name: "מטבל צזיקי", price: 17, fixed: true, veg: true, special: true, note: "250 גרם" }
+    ]
+  },
   {
     id: "weekly",
     title: "⭐ מארז שבועי",
@@ -713,6 +751,10 @@ const menu = [
     ]
   }
 ];
+
+if (SPECIAL_MODE) {
+  menu.forEach(sec => sec.items.forEach(item => { if (!item.special) item.outOfStock = true; }));
+}
 
 // A section is shown only if at least one of its items is still available
 function sectionHasVisibleItems(section) {
@@ -1579,8 +1621,7 @@ function closeDeliveryModal(e) {
   }
 }
 
-const PICKUP_FROM = "13:00";
-const PICKUP_TO = "21:00";
+const PICKUP_RANGES = [["14:00", "16:00"], ["18:00", "20:00"]];
 const PICKUP_STEP_MIN = 15;
 
 // Fill the pickup dropdown with allowed times only (13:00, 13:15 … 21:00)
@@ -1588,13 +1629,15 @@ const PICKUP_STEP_MIN = 15;
   const sel = document.getElementById("pickup-time");
   const toMin = t => { const [h, m] = t.split(":").map(Number); return h * 60 + m; };
   const pad = n => String(n).padStart(2, "0");
-  for (let m = toMin(PICKUP_FROM); m <= toMin(PICKUP_TO); m += PICKUP_STEP_MIN) {
-    const t = `${pad(Math.floor(m / 60))}:${pad(m % 60)}`;
-    sel.add(new Option(t, t));
-  }
+  PICKUP_RANGES.forEach(([from, to]) => {
+    for (let m = toMin(from); m <= toMin(to); m += PICKUP_STEP_MIN) {
+      const t = `${pad(Math.floor(m / 60))}:${pad(m % 60)}`;
+      sel.add(new Option(t, t));
+    }
+  });
 })();
-const DELIVERY_FROM = "09:00";
-const DELIVERY_TO = "11:00";
+const DELIVERY_FROM = "19:00";
+const DELIVERY_TO = "21:00";
 
 // Pickup: one exact time between 13:00 and 21:00. Delivery: fixed 09:00–11:00 window.
 // Returns { ok, text } or { ok:false, msg, field } (field = input to highlight)
@@ -1602,8 +1645,8 @@ function checkOrderTime() {
   if (deliveryMode === "pickup") {
     const t = document.getElementById("pickup-time").value;
     if (!t) return { ok: false, field: "pickup-time", msg: "יש לבחור שעת איסוף" };
-    if (t < PICKUP_FROM || t > PICKUP_TO)
-      return { ok: false, field: "pickup-time", msg: `שעת איסוף אפשרית בין ${PICKUP_FROM} ל־${PICKUP_TO}` };
+    if (!PICKUP_RANGES.some(([from, to]) => t >= from && t <= to))
+      return { ok: false, field: "pickup-time", msg: "שעת איסוף אפשרית בין 14:00–16:00 או 18:00–20:00" };
     return { ok: true, text: t };
   }
   // Delivery: fixed window, the customer doesn't pick a time
@@ -1711,7 +1754,7 @@ function closeAbout() {
 renderAll();
 updateSummary();
 setupScrollSpy();
-openWelcome();
+// openWelcome(); // מושבת לספיישל חנוכה – החלון "פעם ראשונה אצלנו?" מוסתר (הפונקציה נשארה)
 
 </script>
 <!-- ORDER NOTE MODAL -->
