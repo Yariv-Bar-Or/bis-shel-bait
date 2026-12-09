@@ -491,15 +491,24 @@
       <button class="del-btn" id="delivery-btn" onclick="setDelivery('delivery')">🛵 משלוח (+20 ₪)</button>
     </div>
     <input class="name-input" type="text" id="delivery-address" placeholder="כתובת למשלוח (רחוב, מספר, עיר)" autocomplete="street-address" style="margin-bottom:8px;display:none;" />
-    <!-- Pickup: one exact time, 14:00–16:00 or 18:00–20:00 -->
+    <!-- Pickup: one exact time, Monday 12:00–21:00 -->
     <div id="pickup-time-row" style="display:none;margin-bottom:8px;">
-      <label class="time-label">שעת איסוף (14:00–16:00 או 18:00–20:00)
+      <label class="time-label">שעת איסוף ביום שני 14/12 (בין 12:00 ל־21:00)
         <select class="name-input" id="pickup-time"><option value="">בחר/י שעה</option></select>
       </label>
     </div>
+    <!-- Hanukkah special: pickup today only, 18:00–18:45 (required when a special item is in the cart) -->
+    <div id="special-time-row" style="display:none;margin-bottom:8px;">
+      <label class="time-label">🕎 שעת איסוף לספיישל חנוכה – היום (18:00–18:45)
+        <select class="name-input" id="special-pickup-time"><option value="">בחר/י שעה</option></select>
+      </label>
+      <div id="special-delivery-warning" style="display:none;margin-top:6px;padding:8px 12px;border-radius:8px;background:#fdecea;color:#b3261e;font-size:13px;line-height:1.5;">
+        ספיישל חנוכה זמין לאיסוף עצמי בלבד (היום). אפשר לשלוח הזמנה נפרדת לספיישל.
+      </div>
+    </div>
     <!-- Delivery: fixed window, no time picking -->
     <div id="delivery-time-row" style="display:none;margin-bottom:8px;padding:8px 12px;border-radius:8px;background:var(--gold-light);color:var(--gold-dark);font-size:13px;line-height:1.5;">
-      🛵 המשלוחים שלנו יוצאים בערב, בין 19:00 ל־21:00. ניצור איתך קשר לתאם 💛<br>
+      🛵 המשלוחים ביום שני 14/12 יוצאים בערב, בין 19:00 ל־21:00. ניצור איתך קשר לתאם 💛<br>
       יש שעה שנוחה לך במיוחד? אפשר לכתוב לנו בהערה בסוף ונעשה כמיטב יכולתנו.
     </div>
     <button class="send-btn" onclick="sendOrder()">
@@ -577,8 +586,8 @@
 const PHONE = "972549103442";
 
 // ── המארז השבועי: לעדכן כאן כל שבוע ──
-const WEEKLY_SIDES = ["אורז לבן", "ירוקים מוקפצים"]; // תוספות כלולות
-const WEEKLY_SALADS = ["כרוב סגול במיונז"];                     // סלט כלול, בלי בחירה
+const WEEKLY_SIDES = ["אורז לבן", "מיקס ירקות בתנור"]; // תוספות כלולות
+const WEEKLY_SALADS = ["סלט ביצים"];                     // סלט כלול, בלי בחירה
 
 const itemHeroImages = {
   "c1": "images/pilpel.jpg",
@@ -618,41 +627,7 @@ const itemImages = {
 
 
 
-// ── ספיישל חנוכה ─────────────────────────────────────────────────────────────
-// SPECIAL_MODE = true: מוצג רק ספיישל חנוכה (לביבות, זוקיני בולס, צזיקי); שאר התפריט מוסתר (לא נמחק).
-// כדי לחזור לתפריט הרגיל: לשנות ל-false ולהחזיר את openWelcome() בסוף הקובץ.
-const SPECIAL_MODE = true;
-
 const menu = [
-  {
-    id: "hk_latkes",
-    title: "🥔 לביבות תפוחי אדמה ובטטה",
-    minGrams: 0,
-    minLabel: "קטן או גדול – לבחירתכם",
-    items: [
-      { id: "hk1", name: "לביבות תפוחי אדמה ובטטה – קטן", price: 42, fixed: true, veg: true, special: true, note: "כ-7 יחידות" },
-      { id: "hk2", name: "לביבות תפוחי אדמה ובטטה – גדול", price: 70, fixed: true, veg: true, special: true, note: "כ-13 יחידות" }
-    ]
-  },
-  {
-    id: "hk_zucchini",
-    title: "🧀 זוקיני בולס",
-    minGrams: 0,
-    minLabel: "קטן או גדול – לבחירתכם",
-    items: [
-      { id: "hk3", name: "זוקיני בולס עם גבינות – קטן", price: 47, fixed: true, veg: true, special: true, note: "כ-7 יחידות" },
-      { id: "hk4", name: "זוקיני בולס עם גבינות – גדול", price: 80, fixed: true, veg: true, special: true, note: "כ-13 יחידות" }
-    ]
-  },
-  {
-    id: "hk_dip",
-    title: "🫙 מטבל",
-    minGrams: 0,
-    minLabel: "צנצנת 250 גרם",
-    items: [
-      { id: "hk5", name: "מטבל צזיקי", price: 17, fixed: true, veg: true, special: true, note: "250 גרם" }
-    ]
-  },
   {
     id: "weekly",
     title: "⭐ מארז שבועי",
@@ -670,27 +645,27 @@ const menu = [
     items: [
       { id: "m1",  name: "מסחאן עוף מפורק עם שקדים קלויים על אורז לבן", price: 8.5, excludeFromBundle: true, outOfStock: true },
       { id: "m2",  name: "מסחאן עוף מפורק עם שקדים קלויים (ללא אורז)", price: 11, outOfStock: true },
-      { id: "m3",  name: "עוף בתנור עם תפוחי אדמה ובטטה", price: 7.5 },
+      { id: "m3",  name: "עוף בתנור עם תפוחי אדמה ובטטה", price: 7.5, outOfStock: true },
       { id: "m4",  name: "עוף ברוטב פרסי", price: 8, outOfStock: true },
-      { id: "m18", name: "אושפלו עוף", price: 8.5, outOfStock: true },
-      { id: "m5a", name: "קוסקוס עם עוף וירקות", price: 8, note: "המשקל מחושב לפי המרק, בנוסף מגיע עם תוספת של 50% קוסקוס", outOfStock: true },
-      { id: "m5b", name: "קוסקוס ירקות (ללא עוף)", price: 7.5, veg: true, vegan: true, note: "המשקל מחושב לפי המרק, בנוסף מגיע עם תוספת של 50% קוסקוס", outOfStock: true },
+      { id: "m18", name: "אושפלו עוף", price: 8.5 },
+      { id: "m5a", name: "קוסקוס עם עוף וירקות", price: 8, note: "המשקל מחושב לפי המרק, בנוסף מגיע עם תוספת של 50% קוסקוס" },
+      { id: "m5b", name: "קוסקוס ירקות (ללא עוף)", price: 7.5, veg: true, vegan: true, note: "המשקל מחושב לפי המרק, בנוסף מגיע עם תוספת של 50% קוסקוס" },
       { id: "m6",  name: "כנפיים ברוטב מתקתק-פיקנטי", price: 7, outOfStock: true },
-      { id: "m7",  name: "קציצות עוף", price: 9, checkbox: "sauce_persian_moroccan", onlySauce: "persian", note: "השבוע ברוטב פרסי בלבד", outOfStock: true },
-      { id: "m7v", name: "קציצות צמחוניות/טבעוניות", price: 9, veg: true, vegan: true, veganOption: "beyond", checkbox: "sauce_tofu_beyond", onlySauce: "persian", note: "לבחור חלבון: טופו / ביונד (+15 ₪) | השבוע ברוטב פרסי בלבד", outOfStock: true },
+      { id: "m7",  name: "קציצות עוף", price: 9, checkbox: "sauce_persian_moroccan", onlySauce: "persian", note: "השבוע ברוטב פרסי בלבד" },
+      { id: "m7v", name: "קציצות צמחוניות/טבעוניות", price: 9, veg: true, vegan: true, veganOption: "beyond", checkbox: "sauce_tofu_beyond", onlySauce: "persian", note: "לבחור חלבון: טופו / ביונד (+15 ₪) | השבוע ברוטב פרסי בלבד" },
       { id: "m7x", name: "קציצות ביונד מיט (מוזג לתוך קציצות צמחוניות/טבעוניות)", price: 9.5, veg: true, vegan: true, checkbox: "sauce_persian_moroccan", note: "לבחור רוטב: פרסי / מרוקאי", outOfStock: true },
       { id: "m8",  name: "בורקס בשר עם צנוברים", price: 9, veganOption: "beyond", note: "סטייה של עד 100 גרם | ניתן עם ביונד (+15 ₪) = טבעוני", checkbox: "beyond_choice", outOfStock: true },
-      { id: "m9",  name: "פסטה בולונז", price: 6.5, veganOption: "beyond", note: "ניתן עם ביונד (+15 ₪) = טבעוני", checkbox: "beyond_choice", outOfStock: true },
+      { id: "m9",  name: "פסטה בולונז", price: 6.5, veganOption: "beyond", note: "ניתן עם ביונד (+15 ₪) = טבעוני", checkbox: "beyond_choice" },
       { id: "m10", name: "פאי רועים", price: 8.5, veganOption: "beyond", note: "סטייה של עד 100 גרם | ניתן עם ביונד (+15 ₪) = טבעוני", checkbox: "beyond_choice_with_potato", outOfStock: true },
       { id: "m11", name: "דג מרוקאי", price: 8, outOfStock: true },
       { id: "m12", name: "קציצות דג", price: 9, checkbox: "sauce_persian_moroccan", onlySauce: "moroccan", note: "ברוטב מרוקאי בלבד", outOfStock: true },
       { id: "m13", name: "דג סלמון בחמאת עגבניות ויין לבן", price: 15, outOfStock: true },
       { id: "m14", name: "פסטל יווני במילוי חצילים וגבינות", price: 8, veg: true, outOfStock: true },
-      { id: "m15", name: "מוקפץ תאילנדי", price: 7, checkbox: "thai_protein", note: "לבחור: עוף / טופו (טבעוני)" },
+      { id: "m15", name: "מוקפץ תאילנדי", price: 7, checkbox: "thai_protein", note: "לבחור: עוף / טופו (טבעוני)", outOfStock: true },
       { id: "m16", name: "פאד קפאו על מצע של אורז לבן", price: 8, veganOption: "beyond", checkbox: "pad_kapao", note: "לבחור: ביצת עין / ביצת עין הפוכה | ניתן עם ביונד (+15 ₪) = טבעוני", outOfStock: true },
       { id: "m17", name: "שניצל של בית", price: 7.5, outOfStock: true },
-      { id: "m19", name: "צלי בקר עם ירקות שורש", price: 10 },
-      { id: "m22", name: "ירקות ממולאים", price: 10, veganOption: "beyond", note: "סטייה של עד 200 גרם | ניתן עם ביונד (+15 ₪) = טבעוני", checkbox: "beyond_choice" },
+      { id: "m19", name: "צלי בקר עם ירקות שורש", price: 10, outOfStock: true },
+      { id: "m22", name: "ירקות ממולאים", price: 10, veganOption: "beyond", note: "סטייה של עד 200 גרם | ניתן עם ביונד (+15 ₪) = טבעוני", checkbox: "beyond_choice", outOfStock: true },
       { id: "m20", name: "מוסקה", price: 10, outOfStock: true },
       { id: "m21", name: "עוף/טופו בקארי וקרם קוקוס", price: 8.5, checkbox: "thai_protein", note: "לבחור: עוף / טופו (טבעוני)", outOfStock: true }
     ]
@@ -702,16 +677,16 @@ const menu = [
     minLabel: "מינימום הזמנה לכל תוספת: 500 גרם | מחיר ל-100 גרם",
     items: [
       { id: "s1", name: "אורז לבן", price: 4, veg: true, vegan: true },
-      { id: "s12", name: "ירוקים מוקפצים", price: 5.5, veg: true, vegan: true },
+      { id: "s12", name: "ירוקים מוקפצים", price: 5.5, veg: true, vegan: true, outOfStock: true },
       { id: "s2", name: "אורז עם אטריות", price: 3, veg: true, vegan: true, outOfStock: true },
       { id: "s3", name: "תפוחי אדמה בתנור", price: 4, veg: true, vegan: true, outOfStock: true },
       { id: "s10", name: "פתיתים", price: 3.5, veg: true, vegan: true, outOfStock: true },
       { id: "s4", name: "מיקס תפוח אדמה ובטטה", price: 4, veg: true, vegan: true, outOfStock: true },
-      { id: "s9", name: "מיקס ירקות בתנור", price: 4, veg: true, vegan: true, outOfStock: true },
+      { id: "s9", name: "מיקס ירקות בתנור", price: 4, veg: true, vegan: true },
       { id: "s5", name: "פירה", price: 5, veg: true, checkbox: "dairy_parve", outOfStock: true },
       { id: "s6", name: "מג'דרה", price: 5, veg: true, vegan: true, outOfStock: true },
       { id: "s7", name: "בורגול עם בצל", price: 4, veg: true, vegan: true, outOfStock: true },
-      { id: "s8", name: "חלת שישי", price: 20, unit: "יח'", fixed: true, veg: true, minUnits: 1 },
+      { id: "s8", name: "חלת שישי", price: 20, unit: "יח'", fixed: true, veg: true, minUnits: 1, outOfStock: true },
       { id: "s11", name: "כרוב צלוי בזיגוג מיסו", price: 6, veg: true, vegan: true, outOfStock: true }
     ]
   },
@@ -723,12 +698,12 @@ const menu = [
     minLabel: "מינימום הזמנה לכל סלט: 250 גרם | מחיר ל-100 גרם | קפיצות 50 גרם",
     items: [
       { id: "sa1", name: "חציל על האש בטחינה", price: 8, veg: true, outOfStock: true },
-      { id: "sa2", name: "סלט ביצים", price: 6, veg: true, outOfStock: true },
+      { id: "sa2", name: "סלט ביצים", price: 6, veg: true },
       { id: "sa3", name: "מטבוחה", price: 8.5, veg: true, vegan: true, outOfStock: true },
       { id: "sa4", name: "חמוצים", price: 5, veg: true, vegan: true, outOfStock: true },
       { id: "sa5", name: "סלט כרוב לבן", price: 3, veg: true, vegan: true, outOfStock: true },
-      { id: "sa6", name: "סלט כרוב סגול במיונז", price: 5, veg: true },
-      { id: "sa7", name: "ממרח פטה כבד", price: 7, minGrams: 500, note: "מינימום 500 גרם" },
+      { id: "sa6", name: "סלט כרוב סגול במיונז", price: 5, veg: true, outOfStock: true },
+      { id: "sa7", name: "ממרח פטה כבד", price: 7, minGrams: 500, note: "מינימום 500 גרם", outOfStock: true },
       { id: "sa9", name: "סלט סלק", price: 5, veg: true, vegan: true, outOfStock: true },
       { id: "sa10", name: "גזר פיקנטי", price: 5, veg: true, vegan: true, outOfStock: true },
       { id: "sa11", name: "סלט קולסלואו", price: 6, veg: true, vegan: true, outOfStock: true },
@@ -749,12 +724,21 @@ const menu = [
       { id: "c6", name: "סקורדליה – מטבל יווני",               price: 22, fixed: true, veg: true, vegan: true, outOfStock: true },
       { id: "c7", name: "שום קונפי בשמן זית", price: 23, fixed: true, veg: true, vegan: true, outOfStock: true }
     ]
+  },
+  {
+    id: "hanukkah",
+    title: "🕎 ספיישל חנוכה (היום)",
+    minGrams: 0,
+    minLabel: "איסוף עצמי היום בלבד, 18:00–18:45 | קטן או גדול – לבחירתכם",
+    items: [
+      { id: "hk1", name: "לביבות תפוחי אדמה ובטטה – קטן", price: 42, fixed: true, veg: true, special: true, note: "כ-7 יחידות" },
+      { id: "hk2", name: "לביבות תפוחי אדמה ובטטה – גדול", price: 70, fixed: true, veg: true, special: true, note: "כ-13 יחידות" },
+      { id: "hk3", name: "זוקיני בולס עם גבינות – קטן", price: 47, fixed: true, veg: true, special: true, note: "כ-7 יחידות" },
+      { id: "hk4", name: "זוקיני בולס עם גבינות – גדול", price: 80, fixed: true, veg: true, special: true, note: "כ-13 יחידות" },
+      { id: "hk5", name: "מטבל צזיקי", price: 17, fixed: true, veg: true, special: true, note: "250 גרם" }
+    ]
   }
 ];
-
-if (SPECIAL_MODE) {
-  menu.forEach(sec => sec.items.forEach(item => { if (!item.special) item.outOfStock = true; }));
-}
 
 // A section is shown only if at least one of its items is still available
 function sectionHasVisibleItems(section) {
@@ -1278,10 +1262,8 @@ function setDelivery(mode) {
   document.getElementById("pickup-btn").classList.toggle("active", mode === "pickup");
   document.getElementById("delivery-btn").classList.toggle("active", mode === "delivery");
   document.getElementById("delivery-address").style.display = mode === "delivery" ? "" : "none";
-  document.getElementById("pickup-time-row").style.display = mode === "pickup" ? "block" : "none";
-  document.getElementById("delivery-time-row").style.display = mode === "delivery" ? "block" : "none";
   document.body.classList.toggle("delivery-mode", mode === "delivery");
-  updateSummary();
+  updateSummary(); // also refreshes which time rows are shown
   syncBodyPadding();
 }
 
@@ -1384,7 +1366,23 @@ function getChoiceLabelPadKapao(id) {
   return label;
 }
 
+// Which time fields show depends on the cart: regular items -> Monday pickup/delivery,
+// special items (Hanukkah) -> today's pickup only
+function cartHasSpecial() { return menu.some(s => s.items.some(i => i.special && (quantities[i.id] || 0) > 0)); }
+function cartHasRegular() { return menu.some(s => s.items.some(i => !i.special && (quantities[i.id] || 0) > 0)); }
+function refreshTimeRows() {
+  const hasSpecial = cartHasSpecial();
+  const hasRegular = cartHasRegular();
+  const show = (id, on) => { document.getElementById(id).style.display = on ? "block" : "none"; };
+  show("pickup-time-row", deliveryMode === "pickup" && hasRegular);
+  show("delivery-time-row", deliveryMode === "delivery" && hasRegular);
+  show("special-time-row", hasSpecial);
+  document.getElementById("special-pickup-time").parentElement.style.display = (hasSpecial && deliveryMode !== "delivery") ? "" : "none";
+  document.getElementById("special-delivery-warning").style.display = (hasSpecial && deliveryMode === "delivery") ? "block" : "none";
+}
+
 function updateSummary() {
+  refreshTimeRows();
   const allItems = menu.flatMap(s => s.items);
   const selected = allItems.filter(i => (quantities[i.id] || 0) > 0);
 
@@ -1465,16 +1463,19 @@ function sendOrder() {
     return;
   }
 
-  const timeCheck = checkOrderTime();
+  const hasRegular = selected.some(i => !i.special);
+  const hasSpecial = selected.some(i => i.special);
+  const timeCheck = checkOrderTime(hasRegular, hasSpecial);
   if (!timeCheck.ok) {
     showToast(timeCheck.msg);
     const timeInput = document.getElementById(timeCheck.field);
     timeInput.classList.add("error");
-    timeInput.focus();
+    if (timeInput.focus) timeInput.focus();
     setTimeout(() => timeInput.classList.remove("error"), 2500);
     return;
   }
   orderTime = timeCheck.text;
+  const specialTime = timeCheck.specialText;
 
   // Check minimums
   let errorItems = [];
@@ -1541,9 +1542,14 @@ function sendOrder() {
   // Build WhatsApp message
   let msg = `*הזמנה חדשה – ביס של בית*\n`;
   msg += `שם: ${name}\n`;
-  msg += deliveryMode === "delivery"
-    ? `משלוח (+${DELIVERY_FEE} ₪)\nכתובת: ${address}\nשעת משלוח: ${orderTime}\n\n`
-    : `איסוף עצמי מרחוב שלמה המלך 4\nשעת איסוף: ${orderTime}\n\n`;
+  if (deliveryMode === "delivery") {
+    msg += `משלוח (+${DELIVERY_FEE} ₪)\nכתובת: ${address}\nשעת משלוח (יום שני 14/12): ${orderTime}\n\n`;
+  } else {
+    msg += `איסוף עצמי מרחוב שלמה המלך 4\n`;
+    if (hasRegular) msg += `שעת איסוף – התפריט השבועי (יום שני 14/12): ${orderTime}\n`;
+    if (hasSpecial) msg += `שעת איסוף – ספיישל חנוכה (היום): ${specialTime}\n`;
+    msg += `\n`;
+  }
   msg += `*פירוט ההזמנה:*\n`;
 
   menu.forEach(sec => {
@@ -1621,7 +1627,10 @@ function closeDeliveryModal(e) {
   }
 }
 
-const PICKUP_RANGES = [["14:00", "16:00"], ["18:00", "20:00"]];
+const PICKUP_FROM = "12:00";
+const PICKUP_TO = "21:00";
+const SPECIAL_PICKUP_FROM = "18:00";
+const SPECIAL_PICKUP_TO = "18:45";
 const PICKUP_STEP_MIN = 15;
 
 // Fill the pickup dropdown with allowed times only (13:00, 13:15 … 21:00)
@@ -1629,28 +1638,46 @@ const PICKUP_STEP_MIN = 15;
   const sel = document.getElementById("pickup-time");
   const toMin = t => { const [h, m] = t.split(":").map(Number); return h * 60 + m; };
   const pad = n => String(n).padStart(2, "0");
-  PICKUP_RANGES.forEach(([from, to]) => {
-    for (let m = toMin(from); m <= toMin(to); m += PICKUP_STEP_MIN) {
-      const t = `${pad(Math.floor(m / 60))}:${pad(m % 60)}`;
-      sel.add(new Option(t, t));
-    }
-  });
+  for (let m = toMin(PICKUP_FROM); m <= toMin(PICKUP_TO); m += PICKUP_STEP_MIN) {
+    const t = `${pad(Math.floor(m / 60))}:${pad(m % 60)}`;
+    sel.add(new Option(t, t));
+  }
+  const spSel = document.getElementById("special-pickup-time");
+  for (let m = toMin(SPECIAL_PICKUP_FROM); m <= toMin(SPECIAL_PICKUP_TO); m += PICKUP_STEP_MIN) {
+    const t = `${pad(Math.floor(m / 60))}:${pad(m % 60)}`;
+    spSel.add(new Option(t, t));
+  }
 })();
 const DELIVERY_FROM = "19:00";
 const DELIVERY_TO = "21:00";
 
-// Pickup: one exact time between 13:00 and 21:00. Delivery: fixed 09:00–11:00 window.
-// Returns { ok, text } or { ok:false, msg, field } (field = input to highlight)
-function checkOrderTime() {
-  if (deliveryMode === "pickup") {
-    const t = document.getElementById("pickup-time").value;
-    if (!t) return { ok: false, field: "pickup-time", msg: "יש לבחור שעת איסוף" };
-    if (!PICKUP_RANGES.some(([from, to]) => t >= from && t <= to))
-      return { ok: false, field: "pickup-time", msg: "שעת איסוף אפשרית בין 14:00–16:00 או 18:00–20:00" };
-    return { ok: true, text: t };
+// Regular items: pickup = one exact time on Monday (12:00–21:00); delivery = fixed Monday window 19:00–21:00.
+// Special (Hanukkah) items: pickup today only, 18:00–18:45, never delivery.
+// Returns { ok, text, specialText } or { ok:false, msg, field } (field = input to highlight)
+function checkOrderTime(hasRegular, hasSpecial) {
+  let text = "", specialText = "";
+  if (hasSpecial) {
+    if (deliveryMode === "delivery")
+      return { ok: false, field: "special-time-row", msg: "ספיישל חנוכה זמין לאיסוף עצמי בלבד – אפשר להזמין אותו בהזמנה נפרדת" };
+    const sp = document.getElementById("special-pickup-time").value;
+    if (!sp) return { ok: false, field: "special-pickup-time", msg: "יש לבחור שעת איסוף לספיישל חנוכה (היום)" };
+    if (sp < SPECIAL_PICKUP_FROM || sp > SPECIAL_PICKUP_TO)
+      return { ok: false, field: "special-pickup-time", msg: `שעת איסוף לספיישל אפשרית בין ${SPECIAL_PICKUP_FROM} ל־${SPECIAL_PICKUP_TO}` };
+    specialText = sp;
   }
-  // Delivery: fixed window, the customer doesn't pick a time
-  return { ok: true, text: `${DELIVERY_FROM}–${DELIVERY_TO} (נעדכן בהמשך)` };
+  if (hasRegular) {
+    if (deliveryMode === "pickup") {
+      const t = document.getElementById("pickup-time").value;
+      if (!t) return { ok: false, field: "pickup-time", msg: "יש לבחור שעת איסוף (יום שני)" };
+      if (t < PICKUP_FROM || t > PICKUP_TO)
+        return { ok: false, field: "pickup-time", msg: `שעת איסוף אפשרית בין ${PICKUP_FROM} ל־${PICKUP_TO}` };
+      text = t;
+    } else {
+      // Delivery: fixed window, the customer doesn't pick a time
+      text = `${DELIVERY_FROM}–${DELIVERY_TO} (נעדכן בהמשך)`;
+    }
+  }
+  return { ok: true, text, specialText };
 }
 
 function pickDeliveryAndSend(mode) {
@@ -1754,7 +1781,7 @@ function closeAbout() {
 renderAll();
 updateSummary();
 setupScrollSpy();
-// openWelcome(); // מושבת לספיישל חנוכה – החלון "פעם ראשונה אצלנו?" מוסתר (הפונקציה נשארה)
+openWelcome();
 
 </script>
 <!-- ORDER NOTE MODAL -->
