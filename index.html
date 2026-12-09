@@ -627,6 +627,13 @@ const itemImages = {
 
 
 
+// ── מצב ספיישל ──────────────────────────────────────────────────────────────
+// SPECIAL_ONLY = true:  מוצג רק ספיישל החנוכה (איסוף עצמי היום בלבד), שאר התפריט מוסתר (לא נמחק), בלי משלוח ובלי חלון כניסה.
+// SPECIAL_AVAILABLE = false: מסתיר את מקטע הספיישל.
+// בסיום הספיישל: SPECIAL_ONLY = false ו-SPECIAL_AVAILABLE = false → חוזרים לתפריט של שבוע הבא (איסוף/משלוח ביום שני).
+const SPECIAL_ONLY = true;
+const SPECIAL_AVAILABLE = true;
+
 const menu = [
   {
     id: "weekly",
@@ -739,6 +746,11 @@ const menu = [
     ]
   }
 ];
+
+menu.forEach(sec => sec.items.forEach(item => {
+  if (item.special) { if (!SPECIAL_AVAILABLE) item.outOfStock = true; }
+  else if (SPECIAL_ONLY) item.outOfStock = true;
+}));
 
 // A section is shown only if at least one of its items is still available
 function sectionHasVisibleItems(section) {
@@ -1781,7 +1793,13 @@ function closeAbout() {
 renderAll();
 updateSummary();
 setupScrollSpy();
-openWelcome();
+if (SPECIAL_ONLY) {
+  // ספיישל: איסוף עצמי בלבד – בלי כפתור משלוח ובלי חלון בחירה
+  document.getElementById("delivery-btn").style.display = "none";
+  setDelivery("pickup");
+} else {
+  openWelcome();
+}
 
 </script>
 <!-- ORDER NOTE MODAL -->
