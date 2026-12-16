@@ -663,7 +663,7 @@ const menu = [
       { id: "m7x", name: "קציצות ביונד מיט (מוזג לתוך קציצות צמחוניות/טבעוניות)", price: 9.5, veg: true, vegan: true, checkbox: "sauce_persian_moroccan", note: "לבחור רוטב: פרסי / מרוקאי", outOfStock: true },
       { id: "m8",  name: "בורקס בשר עם צנוברים", price: 9, veganOption: "beyond", note: "סטייה של עד 100 גרם | ניתן עם ביונד (+15 ₪) = טבעוני", checkbox: "beyond_choice", outOfStock: true },
       { id: "m9",  name: "פסטה בולונז", price: 6.5, veganOption: "beyond", note: "ניתן עם ביונד (+15 ₪) = טבעוני", checkbox: "beyond_choice", outOfStock: true },
-      { id: "m10", name: "פאי רועים", price: 9, veganOption: "beyond", beyondLabel: "טבעוני", note: "סטייה של עד 100 גרם | ניתן בגרסה טבעונית (+15 ₪)", checkbox: "beyond_choice_with_potato" },
+      { id: "m10", name: "פאי רועים", price: 9, veganOption: "beyond", beyondLabel: "צמחוני", note: "סטייה של עד 100 גרם | ניתן בגרסה צמחונית (+15 ₪)", checkbox: "beyond_choice_with_potato" },
       { id: "m11", name: "דג מרוקאי", price: 8 },
       { id: "m12", name: "קציצות דג", price: 9, checkbox: "sauce_persian_moroccan", onlySauce: "moroccan", note: "ברוטב מרוקאי בלבד", outOfStock: true },
       { id: "m13", name: "דג סלמון בחמאת עגבניות ויין לבן", price: 15, outOfStock: true },
@@ -928,7 +928,7 @@ function buildItemEl(item, section) {
         <button class="choice-btn${curMeat === 'regular' ? ' selected' : ''}" onclick="setChoice('${item.id}','regular')">🥩 בשרי</button>
         <button class="choice-btn${curMeat === 'beyond' ? ' selected' : ''}" onclick="setChoice('${item.id}','beyond')">🌿 ${item.beyondLabel || "ביונד"} +15₪</button>
       </div>
-      <div class="choice-required" style="${curMeat ? 'display:none' : ''}">⚠️ יש לבחור בשרי או טבעוני</div>
+      <div class="choice-required" style="${curMeat ? 'display:none' : ''}">⚠️ יש לבחור בשרי או צמחוני</div>
       <div class="item-choices" style="margin-top:6px;">
         <button class="choice-btn${curPotato === 'dairy' ? ' selected' : ''}" onclick="setChoice('${item.id}_potato','dairy')">פירה חלבי</button>
         <button class="choice-btn${curPotato === 'parve' ? ' selected' : ''}" onclick="setChoice('${item.id}_potato','parve')">פירה פרווה</button>
@@ -1361,7 +1361,7 @@ function getChoiceLabelPotatoPie(id) {
   const potato = choices[id + "_potato"] || "";
   let label = "";
   if (meat === "regular") label += " – בשרי";
-  if (meat === "beyond") label += " – טבעוני";
+  if (meat === "beyond") label += " – צמחוני";
   if (potato === "dairy") label += " + פירה חלבי/צמחוני";
   if (potato === "parve") label += " + פירה פרווה/טבעוני";
   return label;
