@@ -663,7 +663,7 @@ const menu = [
       { id: "m7x", name: "קציצות ביונד מיט (מוזג לתוך קציצות צמחוניות/טבעוניות)", price: 9.5, veg: true, vegan: true, checkbox: "sauce_persian_moroccan", note: "לבחור רוטב: פרסי / מרוקאי", outOfStock: true },
       { id: "m8",  name: "בורקס בשר עם צנוברים", price: 9, veganOption: "beyond", note: "סטייה של עד 100 גרם | ניתן עם ביונד (+15 ₪) = טבעוני", checkbox: "beyond_choice", outOfStock: true },
       { id: "m9",  name: "פסטה בולונז", price: 6.5, veganOption: "beyond", note: "ניתן עם ביונד (+15 ₪) = טבעוני", checkbox: "beyond_choice", outOfStock: true },
-      { id: "m10", name: "פאי רועים", price: 9, veganOption: "beyond", beyondLabel: "צמחוני", note: "סטייה של עד 100 גרם | ניתן בגרסה צמחונית (+15 ₪)", checkbox: "beyond_choice_with_potato" },
+      { id: "m10", name: "פאי רועים", price: 40, fixed: true, veganOption: "beyond", beyondLabel: "צמחוני", note: "מנה אישית | ניתן בגרסה צמחונית (+15 ₪)", checkbox: "beyond_choice_with_potato" },
       { id: "m11", name: "דג מרוקאי", price: 8 },
       { id: "m12", name: "קציצות דג", price: 9, checkbox: "sauce_persian_moroccan", onlySauce: "moroccan", note: "ברוטב מרוקאי בלבד", outOfStock: true },
       { id: "m13", name: "דג סלמון בחמאת עגבניות ויין לבן", price: 15, outOfStock: true },
@@ -1317,6 +1317,10 @@ function calcItemCost(item) {
       const selections = choices["w1_selections"] || [];
       const beyondCount = selections.filter(sel => choices["w1_beyond_" + sel.key] === "beyond").length;
       return item.price * qty + beyondCount * 15;
+    }
+    // Personal portion with a vegetarian version: +15₪ per portion when the vegetarian version is chosen
+    if (item.checkbox === "beyond_choice_with_potato" && choices[item.id] === "beyond") {
+      return (item.price + 15) * qty;
     }
     return item.price * qty;
   }
