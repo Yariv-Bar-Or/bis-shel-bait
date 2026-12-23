@@ -660,20 +660,20 @@ const menu = [
       { id: "m5b", name: "קוסקוס ירקות (ללא עוף)", price: 7.5, veg: true, vegan: true, note: "המשקל מחושב לפי המרק, בנוסף מגיע עם תוספת של 50% קוסקוס", outOfStock: true },
       { id: "m6",  name: "כנפיים ברוטב מתקתק-פיקנטי", price: 7, outOfStock: true },
       { id: "m7",  name: "קציצות עוף", price: 9, checkbox: "sauce_persian_moroccan", onlySauce: "persian", note: "השבוע ברוטב פרסי בלבד", outOfStock: true },
-      { id: "m7v", name: "קציצות צמחוניות/טבעוניות", price: 9, veg: true, vegan: true, veganOption: "beyond", checkbox: "sauce_tofu_beyond", onlySauce: "persian", note: "לבחור חלבון: טופו / ביונד (+15 ₪) | השבוע ברוטב פרסי בלבד", outOfStock: true },
-      { id: "m7x", name: "קציצות ביונד מיט (מוזג לתוך קציצות צמחוניות/טבעוניות)", price: 9.5, veg: true, vegan: true, checkbox: "sauce_persian_moroccan", note: "לבחור רוטב: פרסי / מרוקאי", outOfStock: true },
-      { id: "m8",  name: "בורקס בשר עם צנוברים", price: 9, veganOption: "beyond", note: "סטייה של עד 100 גרם | ניתן עם ביונד (+15 ₪) = טבעוני", checkbox: "beyond_choice", outOfStock: true },
-      { id: "m9",  name: "פסטה בולונז", price: 6.5, veganOption: "beyond", note: "ניתן עם ביונד (+15 ₪) = טבעוני", checkbox: "beyond_choice", outOfStock: true },
+      { id: "m7v", name: "קציצות צמחוניות/טבעוניות", price: 9, veg: true, vegan: true, veganOption: "beyond", checkbox: "sauce_tofu_beyond", onlySauce: "persian", note: "לבחור חלבון: טופו / ביונד/רדיפיין (+15 ₪) | השבוע ברוטב פרסי בלבד", outOfStock: true },
+      { id: "m7x", name: "קציצות ביונד/רדיפיין מיט (מוזג לתוך קציצות צמחוניות/טבעוניות)", price: 9.5, veg: true, vegan: true, checkbox: "sauce_persian_moroccan", note: "לבחור רוטב: פרסי / מרוקאי", outOfStock: true },
+      { id: "m8",  name: "בורקס בשר עם צנוברים", price: 9, veganOption: "beyond", note: "סטייה של עד 100 גרם | ניתן עם ביונד/רדיפיין (+15 ₪) = טבעוני", checkbox: "beyond_choice", outOfStock: true },
+      { id: "m9",  name: "פסטה בולונז", price: 6.5, veganOption: "beyond", note: "ניתן עם ביונד/רדיפיין (+15 ₪) = טבעוני", checkbox: "beyond_choice", outOfStock: true },
       { id: "m10", name: "פאי רועים", price: 40, fixed: true, veganOption: "beyond", beyondLabel: "רדיפיין מיט", note: "מנה אישית | ניתן עם רדיפיין מיט (+15 ₪)", checkbox: "beyond_choice_with_potato", outOfStock: true },
       { id: "m11", name: "דג מרוקאי", price: 8, outOfStock: true },
       { id: "m12", name: "קציצות דג", price: 9, checkbox: "sauce_persian_moroccan", onlySauce: "moroccan", note: "ברוטב מרוקאי בלבד", outOfStock: true },
       { id: "m13", name: "דג סלמון בחמאת עגבניות ויין לבן", price: 15, outOfStock: true },
       { id: "m14", name: "פסטל יווני במילוי חצילים וגבינות", price: 8, veg: true },
       { id: "m15", name: "מוקפץ תאילנדי", price: 7, checkbox: "thai_protein", note: "לבחור: עוף / טופו (טבעוני)", outOfStock: true },
-      { id: "m16", name: "פאד קפאו על מצע של אורז לבן", price: 8, veganOption: "beyond", checkbox: "pad_kapao", note: "לבחור: ביצת עין / ביצת עין הפוכה | ניתן עם ביונד (+15 ₪) = טבעוני" },
+      { id: "m16", name: "פאד קפאו על מצע של אורז לבן", price: 8, veganOption: "beyond", checkbox: "pad_kapao", note: "לבחור: ביצת עין / ביצת עין הפוכה | ניתן עם ביונד/רדיפיין (+15 ₪) = טבעוני" },
       { id: "m17", name: "שניצל של בית", price: 7.5, outOfStock: true },
       { id: "m19", name: "צלי בקר עם ירקות שורש", price: 10 },
-      { id: "m22", name: "ירקות ממולאים", price: 10, veganOption: "beyond", note: "סטייה של עד 200 גרם | ניתן עם ביונד (+15 ₪) = טבעוני", checkbox: "beyond_choice", outOfStock: true },
+      { id: "m22", name: "ירקות ממולאים", price: 10, veganOption: "beyond", note: "סטייה של עד 200 גרם | ניתן עם ביונד/רדיפיין (+15 ₪) = טבעוני", checkbox: "beyond_choice", outOfStock: true },
       { id: "m20", name: "מוסקה", price: 10, outOfStock: true },
       { id: "m21", name: "עוף/טופו בקארי וקרם קוקוס", price: 8.5, checkbox: "thai_protein", note: "לבחור: עוף / טופו (טבעוני)", outOfStock: true }
     ]
@@ -884,7 +884,7 @@ function buildItemEl(item, section) {
     badges += ' <span class="badge-veg">🌱 צמחוני</span>';
   }
   if (item.veganOption === "beyond") {
-    badges += ` <span class="badge-beyond">⚡ ${item.beyondLabel || "ביונד"} +15₪</span>`;
+    badges += ` <span class="badge-beyond">⚡ ${item.beyondLabel || "ביונד/רדיפיין"} +15₪</span>`;
   }
 
   // Inline sauce / beyond choice buttons (shown when qty > 0)
@@ -905,7 +905,7 @@ function buildItemEl(item, section) {
     choiceHTML = `
       <div class="item-choices">
         <button class="choice-btn${cur === 'regular' ? ' selected' : ''}" onclick="setChoice('${item.id}','regular')">🥩 בשר רגיל</button>
-        <button class="choice-btn${cur === 'beyond' ? ' selected' : ''}" onclick="setChoice('${item.id}','beyond')">🌿 ביונד +15₪</button>
+        <button class="choice-btn${cur === 'beyond' ? ' selected' : ''}" onclick="setChoice('${item.id}','beyond')">🌿 ביונד/רדיפיין +15₪</button>
       </div>
       <div class="choice-required">⚠️ יש לבחור סוג בשר</div>`;
   } else if (hasQty && item.checkbox === "dairy_parve") {
@@ -930,7 +930,7 @@ function buildItemEl(item, section) {
     choiceHTML = `
       <div class="item-choices" style="margin-bottom:4px;">
         <button class="choice-btn${curMeat === 'regular' ? ' selected' : ''}" onclick="setChoice('${item.id}','regular')">🥩 בשרי</button>
-        <button class="choice-btn${curMeat === 'beyond' ? ' selected' : ''}" onclick="setChoice('${item.id}','beyond')">🌿 ${item.beyondLabel || "ביונד"} +15₪</button>
+        <button class="choice-btn${curMeat === 'beyond' ? ' selected' : ''}" onclick="setChoice('${item.id}','beyond')">🌿 ${item.beyondLabel || "ביונד/רדיפיין"} +15₪</button>
       </div>
       <div class="choice-required" style="${curMeat ? 'display:none' : ''}">⚠️ יש לבחור בשרי או רדיפיין מיט</div>
       <div class="item-choices" style="margin-top:6px;">
@@ -944,9 +944,9 @@ function buildItemEl(item, section) {
     choiceHTML = `
       <div class="item-choices" style="margin-bottom:4px;">
         <button class="choice-btn${curProtein === 'tofu' ? ' selected' : ''}" onclick="setChoice('${item.id}','tofu')">🌿 טופו</button>
-        <button class="choice-btn${curProtein === 'beyond' ? ' selected' : ''}" onclick="setChoice('${item.id}','beyond')">⚡ ביונד +15₪</button>
+        <button class="choice-btn${curProtein === 'beyond' ? ' selected' : ''}" onclick="setChoice('${item.id}','beyond')">⚡ ביונד/רדיפיין +15₪</button>
       </div>
-      <div class="choice-required" style="${curProtein ? 'display:none' : ''}">⚠️ יש לבחור טופו או ביונד</div>
+      <div class="choice-required" style="${curProtein ? 'display:none' : ''}">⚠️ יש לבחור טופו או ביונד/רדיפיין</div>
       ${item.onlySauce ? '' : `
       <div class="item-choices" style="margin-top:6px;">
         ${item.onlySauce !== 'moroccan' ? `<button class="choice-btn${curSauce === 'persian' ? ' selected' : ''}" onclick="setChoice('${item.id}_sauce','persian')">פרסי</button>` : ''}
@@ -982,7 +982,7 @@ function buildItemEl(item, section) {
     choiceHTML = `
       <div class="item-choices" style="margin-bottom:4px;">
         <button class="choice-btn${curProtein === 'beef' ? ' selected' : ''}" onclick="setChoice('${item.id}','beef')">🥩 בקר</button>
-        <button class="choice-btn${curProtein === 'beyond' ? ' selected' : ''}" onclick="setChoice('${item.id}','beyond')">🌿 ביונד +15₪</button>
+        <button class="choice-btn${curProtein === 'beyond' ? ' selected' : ''}" onclick="setChoice('${item.id}','beyond')">🌿 ביונד/רדיפיין +15₪</button>
       </div>
       <div class="choice-required" style="${curProtein ? 'display:none' : ''}">⚠️ יש לבחור סוג חלבון</div>
       <div class="item-choices" style="margin-top:6px;">
@@ -1067,7 +1067,7 @@ function buildItemEl(item, section) {
                   const val = choices['w1_beyond_' + sel.key] || '';
                   html += `<div style="padding-right:8px;margin-bottom:4px;font-size:13px;">${m.name}${label}:
                     <button class="choice-btn${val === 'meat' ? ' selected' : ''}" onclick="setChoice('w1_beyond_${sel.key}','meat')">${m.beyondLabel ? '🥩 בשרי' : '🥩 בשר'}</button>
-                    <button class="choice-btn${val === 'beyond' ? ' selected' : ''}" onclick="setChoice('w1_beyond_${sel.key}','beyond')">⚡ ${m.beyondLabel || 'ביונד'} +15₪</button>
+                    <button class="choice-btn${val === 'beyond' ? ' selected' : ''}" onclick="setChoice('w1_beyond_${sel.key}','beyond')">⚡ ${m.beyondLabel || 'ביונד/רדיפיין'} +15₪</button>
                     ${!val ? '<span class="choice-required" style="display:inline;">⚠️</span>' : ''}
                   </div>`;
                 }
@@ -1083,7 +1083,7 @@ function buildItemEl(item, section) {
                   const val = choices['w1_beyond_' + sel.key] || '';
                   html += `<div style="padding-right:8px;margin-bottom:4px;font-size:13px;">${m.name}${label}:
                     <button class="choice-btn${val === 'tofu' ? ' selected' : ''}" onclick="setChoice('w1_beyond_${sel.key}','tofu')">🌿 טופו</button>
-                    <button class="choice-btn${val === 'beyond' ? ' selected' : ''}" onclick="setChoice('w1_beyond_${sel.key}','beyond')">⚡ ביונד +15₪</button>
+                    <button class="choice-btn${val === 'beyond' ? ' selected' : ''}" onclick="setChoice('w1_beyond_${sel.key}','beyond')">⚡ ביונד/רדיפיין +15₪</button>
                     ${!val ? '<span class="choice-required" style="display:inline;">⚠️</span>' : ''}
                   </div>`;
                 }
@@ -1350,7 +1350,7 @@ function getChoiceLabel(id) {
   if (!c) return "";
   if (c === "persian") return " – ברוטב פרסי";
   if (c === "moroccan") return " – ברוטב מרוקאי";
-  if (c === "beyond") return " – ביונד מיט";
+  if (c === "beyond") return " – ביונד/רדיפיין מיט";
   if (c === "beef") return " – עם בקר";
   if (c === "tofu") return " – עם טופו (טבעוני)";
   if (c === "chicken") return " – עם עוף";
@@ -1380,7 +1380,7 @@ function getChoiceLabelSauceTofuBeyond(id) {
   const sauce = choices[id + "_sauce"] || "";
   let label = "";
   if (protein === "tofu") label += " – טופו";
-  if (protein === "beyond") label += " – ביונד";
+  if (protein === "beyond") label += " – ביונד/רדיפיין";
   if (sauce === "persian") label += " + רוטב פרסי";
   if (sauce === "moroccan") label += " + רוטב מרוקאי";
   return label;
@@ -1391,7 +1391,7 @@ function getChoiceLabelPadKapao(id) {
   const egg = choices[id + "_egg"] || "";
   let label = "";
   if (protein === "beef") label += " – בקר";
-  if (protein === "beyond") label += " – ביונד";
+  if (protein === "beyond") label += " – ביונד/רדיפיין";
   if (egg === "sunny") label += " + ביצת עין";
   if (egg === "flipped") label += " + ביצת עין הפוכה";
   return label;
@@ -1604,7 +1604,7 @@ function sendOrder() {
           let mainLine = `      – ${dishName}`;
           const bv = choices["w1_beyond_" + sel.key];
           const bl = itemMap[baseId] && itemMap[baseId].beyondLabel;
-          if (bv) mainLine += bv === "beyond" ? ` (${bl || "ביונד"} +15₪)` : (bv === "tofu" ? " (טופו)" : (bl ? " (בשרי)" : " (בשר רגיל)"));
+          if (bv) mainLine += bv === "beyond" ? ` (${bl || "ביונד/רדיפיין"} +15₪)` : (bv === "tofu" ? " (טופו)" : (bl ? " (בשרי)" : " (בשר רגיל)"));
           const pot = choices["w1_potato_" + sel.key];
           if (pot) mainLine += pot === "dairy" ? " + פירה חלבי/צמחוני" : " + פירה פרווה/טבעוני";
           if (choices["w1_sauce_" + sel.key]) mainLine += choices["w1_sauce_" + sel.key] === "persian" ? " – רוטב פרסי" : " – רוטב מרוקאי";
