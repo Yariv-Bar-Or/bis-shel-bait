@@ -65,6 +65,7 @@ textarea.fi { resize:vertical; min-height:80px; }
 .chk-lbl input[type=checkbox] { width:16px; height:16px; accent-color:var(--green); cursor:pointer; }
 .chk-lbl.ck-paid { border-color:var(--green); background:var(--green-bg); color:var(--green-text); }
 .chk-lbl.ck-done { border-color:#1A56DB; background:#E8F0FE; color:#1A56DB; }
+.chk-lbl.ck-appr { border-color:#B7791F; background:#FFF8E1; color:#8A5A00; }
 .card-actions { display:flex; gap:6px; flex-wrap:wrap; margin-top:4px; }
 .btn-sm { font-size:11px; font-weight:600; padding:5px 10px; border-radius:7px; border:1.5px solid var(--border2); background:white; cursor:pointer; font-family:inherit; color:var(--text2); white-space:nowrap; text-decoration:none; display:inline-block; }
 .btn-sm:hover { border-color:var(--gold); color:var(--gold-dark); }
@@ -241,9 +242,22 @@ function setDel(mode) {
   document.getElementById('opt-delivery').classList.toggle('sel', mode==='delivery');
 }
 
+function toggleApproved(id) {
+  var o = orders.find(function(x){ return x.id===id; });
+  if (!o) return;
+  var cb  = document.getElementById('cb-appr-'+id);
+  o.approved = cb ? cb.checked : !o.approved;
+  var lbl = document.getElementById('lbl-appr-'+id);
+  if (lbl) lbl.className = 'chk-lbl' + (o.approved ? ' ck-appr' : '');
+  toast(o.approved ? '👍 ההזמנה אושרה, הכמויות נכנסו לסיכום' : '↩️ האישור בוטל, הכמויות יצאו מהסיכום');
+  updateOrder(id, { approved: o.approved });
+  render();
+  checkDone(id);
+}
+
 function checkDone(id) {
   var o = orders.find(function(x){ return x.id===id; });
-  if (!o || !o.paid || !o.done) return;
+  if (!o || !o.paid || !o.done || !o.approved) return;
   var card = document.getElementById('card-'+id);
   if (card) card.classList.add('done-fade');
   var name = o.name;
@@ -282,6 +296,7 @@ function toggleDone(id) {
   if (lbl) lbl.className = 'chk-lbl' + (o.done ? ' ck-done' : '');
   toast(o.done ? '📦 סומן כבוצע' : '↩️ בוטל ביצוע');
   updateOrder(id, { done: o.done });
+  checkDone(id);
   checkDone(id);
 }
 
@@ -426,7 +441,7 @@ function parseOrder() {
   }
   var order = { id: Date.now(), name:name, items:items||raw.trim(), amount:amount,
                 delivery:isDel?'delivery':'pickup', address:address,
-                datetime:datetime, paid:false, done:false, ts:Date.now() };
+                datetime:datetime, paid:false, done:false, approved:false, ts:Date.now() };
   document.getElementById('paste-in').value = '';
   toast('שומר...');
   saveOrder(order).then(function(){ toast('✅ הזמנה נוספה!'); go('orders'); });
@@ -439,7 +454,7 @@ function addManual() {
   var datetime = document.getElementById('m-datetime').value || null;
   if (!name) { toast('חסר שם לקוח'); return; }
   var order = { id: Date.now(), name:name, items:items, amount:amount,
-                delivery:delivMode, datetime:datetime, paid:false, done:false, ts:Date.now() };
+                delivery:delivMode, datetime:datetime, paid:false, done:false, approved:false, ts:Date.now() };
   document.getElementById('m-name').value = '';
   document.getElementById('m-items').value = '';
   document.getElementById('m-amount').value = '';
@@ -480,7 +495,10 @@ function card(o) {
     +     '<input type="checkbox" id="cb-paid-'+o.id+'" '+(o.paid?'checked':'')+' onchange="togglePaid('+o.id+')"> שולם'
     +   '</label>'
     +   '<label class="chk-lbl'+(o.done?' ck-done':'')+'" id="lbl-done-'+o.id+'">'
-    +     '<input type="checkbox" id="cb-done-'+o.id+'" '+(o.done?'checked':'')+' onchange="toggleDone('+o.id+')"> בוצע'
+    +     '<input type="checkbox" id="cb-done-'+o.id+'" '+(o.done?'checked':'')+' onchange="toggleDone('+o.id+')"> נאסף'
+    +   '</label>'
+    +   '<label class="chk-lbl'+(o.approved?' ck-appr':'')+'" id="lbl-appr-'+o.id+'">'
+    +     '<input type="checkbox" id="cb-appr-'+o.id+'" '+(o.approved?'checked':'')+' onchange="toggleApproved('+o.id+')"> אושר'
     +   '</label>'
     + '</div>'
     + '<div class="card-actions">'
@@ -600,7 +618,7 @@ function detectSectionCat(line) {
 
 function itemTotals() {
   var tot = {};
-  orders.forEach(function(o) {
+  orders.filter(function(o){ return o.approved === true; }).forEach(function(o) {
     _totOrder = o;
     var lines = (o.items||'').split('\n');
     var i = 0;

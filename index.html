@@ -584,6 +584,10 @@
 
 <script>
 const PHONE = "972549103442";
+// שמירת הזמנות לעמוד הניהול (אותו פרויקט Supabase שבו משתמש manage.html)
+const SB_URL = "https://ctcxastuidhusfqffqlh.supabase.co";
+const SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImN0Y3hhc3R1aWRodXNmcWZmcWxoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODI2NDE5NDUsImV4cCI6MjA5ODIxNzk0NX0.iZMOy7aG-F5AEaeBATNYWrQbF0AXd_UC0YJxFBzwLXE";
+const MENU_DATE = "2026-12-27"; // תאריך האיסוף/המשלוח של התפריט השבועי (יש לעדכן כל שבוע)
 
 // ── המארז השבועי: לעדכן כאן כל שבוע ──
 const WEEKLY_SIDES = ["אורז פרסי", "סמאש פוטטוס"]; // תוספות כלולות
@@ -1626,6 +1630,31 @@ function sendOrder() {
   msg += `\n\n*סה"כ: ${calcTotal().toFixed(1)} ₪*`;
   msg += `\n_(תשלום במזומן או פייבוקס)_`;
 
+  // Record for the management page (saved automatically, approved later by the owner)
+  const detailStart = msg.indexOf("*פירוט ההזמנה:*");
+  const detailEnd = msg.indexOf('*סה"כ');
+  const itemsText = detailStart >= 0 && detailEnd > detailStart
+    ? msg.slice(detailStart + "*פירוט ההזמנה:*".length, detailEnd).trim() : "";
+  const now = new Date();
+  const todayISO = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}-${String(now.getDate()).padStart(2,"0")}`;
+  let datetime = "";
+  if (deliveryMode === "delivery") datetime = `${MENU_DATE}T${DELIVERY_FROM}`;
+  else if (hasRegular) datetime = `${MENU_DATE}T${orderTime}`;
+  else datetime = `${todayISO}T${specialTime}`;
+  _pendingOrderRecord = {
+    id: Date.now(),
+    name,
+    items: itemsText,
+    amount: Math.round(calcTotal() * 10) / 10,
+    delivery: deliveryMode === "delivery" ? "delivery" : "pickup",
+    address: deliveryMode === "delivery" ? address : "",
+    datetime,
+    paid: false,
+    done: false,
+    approved: false,
+    ts: Date.now()
+  };
+
   // Show note modal before sending
   _pendingOrderMsg = msg;
   document.getElementById("note-modal").classList.add("open");
@@ -1634,14 +1663,39 @@ function sendOrder() {
 }
 
 let _pendingOrderMsg = "";
+let _pendingOrderRecord = null;
+
+function saveOrderRecord(rec) {
+  return fetch(SB_URL + "/rest/v1/orders", {
+    method: "POST",
+    headers: {
+      "apikey": SB_KEY,
+      "Authorization": "Bearer " + SB_KEY,
+      "Content-Type": "application/json",
+      "Prefer": "return=minimal"
+    },
+    body: JSON.stringify(rec)
+  }).then(function(r) { if (!r.ok) throw new Error("HTTP " + r.status); });
+}
 
 function sendOrderWithNote() {
   const note = document.getElementById("order-note-input").value.trim();
   let msg = _pendingOrderMsg;
   if (note) msg += `\n\n📝 *הערה:* ${note}`;
   document.getElementById("note-modal").classList.remove("open");
+  if (_pendingOrderRecord) {
+    _pendingOrderRecord.items = (_pendingOrderRecord.items + (note ? `\n📝 הערה: ${note}` : "")).trim();
+  }
+  // Open WhatsApp synchronously (popup blockers), then save to the management page
   const url = `https://wa.me/${PHONE}?text=${encodeURIComponent(msg)}`;
   window.open(url, "_blank");
+  if (_pendingOrderRecord) {
+    const rec = _pendingOrderRecord;
+    _pendingOrderRecord = null;
+    saveOrderRecord(rec).catch(function() {
+      showToast("ההזמנה נשלחה בווצאפ, אבל לא נשמרה באתר. נא לשלוח לנו שוב את ההזמנה");
+    });
+  }
 }
 
 function closeNoteModal(e) {
