@@ -1172,7 +1172,12 @@ function changeQty(id, delta, step, minQ) {
 }
 
 function manualQty(id, raw, step, minQ) {
-  const val = parseInt(raw) || 0;
+  let val = parseInt(raw) || 0;
+  // אי אפשר להזמין פחות מהמינימום של המנה (למשל בורקס = 800 גרם)
+  if (val > 0 && val < minQ) {
+    val = minQ;
+    showToast(`המינימום להזמנה הוא ${minQ} ${itemMap[id] && itemMap[id].fixed ? "יח'" : "גרם"} – עודכן אוטומטית`);
+  }
   quantities[id] = Math.max(0, val);
   if (!quantities[id]) {
     delete choices[id];
